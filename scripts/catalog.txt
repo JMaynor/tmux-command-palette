@@ -1,0 +1,134 @@
+# tmux-command-palette catalog
+#
+# One entry per line:   name | description | command
+#
+#   name         What the palette shows and filters on.
+#   description  Plain-English description, also filtered on.
+#   command      The tmux command line to run. Leave it out to run `name`.
+#                It runs exactly like a key binding's command, so quoting,
+#                #{formats}, { } blocks, command-prompt and confirm-before all
+#                behave as they do in bind-key. Must not contain "|".
+#
+# If a key is bound to the same command (as printed by `tmux list-keys`), the
+# palette shows that key next to the entry.
+
+# ---- Sessions ---------------------------------------------------------------
+new-session        | Create a new session and switch to it         | command-prompt -p "session name:" { new-session -A -s "%%" }
+rename-session     | Rename the current session                    | command-prompt -I "#S" { rename-session "%%" }
+choose-tree -s     | Pick a session to switch to                   | choose-tree -Zs
+switch-client -n   | Switch to the next session
+switch-client -p   | Switch to the previous session
+switch-client -l   | Switch to the last (previously used) session
+detach-client      | Detach from this session (it keeps running)
+choose-client      | Pick an attached client to detach              | choose-client -Z
+kill-session       | Kill the current session                      | confirm-before -p "kill-session #S? (y/n)" kill-session
+kill-session -a    | Kill every session except this one            | confirm-before -p "kill all other sessions? (y/n)" "kill-session -a"
+kill-server        | Kill the server and every session             | confirm-before -p "kill-server (all sessions)? (y/n)" kill-server
+list-sessions      | List all sessions
+suspend-client     | Suspend the tmux client (resume with fg)
+
+# ---- Windows ----------------------------------------------------------------
+new-window         | Create a new window
+new-window -c      | Create a new window in the current directory  | new-window -c "#{pane_current_path}"
+new-window -n      | Create a new window with a name               | command-prompt -p "window name:" { new-window -n "%%" }
+rename-window      | Rename the current window                     | command-prompt -I "#W" { rename-window "%%" }
+kill-window        | Kill the current window                       | confirm-before -p "kill-window #W? (y/n)" kill-window
+kill-window -a     | Kill every other window in this session       | confirm-before -p "kill all other windows? (y/n)" "kill-window -a"
+next-window        | Go to the next window
+previous-window    | Go to the previous window
+last-window        | Go to the previously used window
+next-window -a     | Go to the next window with an alert (bell, activity)
+previous-window -a | Go to the previous window with an alert (bell, activity)
+select-window      | Go to a window by its index                   | command-prompt -T window-target -p index { select-window -t ":%%" }
+choose-tree -w     | Pick a window from any session                | choose-tree -Zw
+find-window        | Find windows whose name, title or content matches | command-prompt { find-window -Z "%%" }
+move-window        | Move the window to another index or session   | command-prompt -T target { move-window -t "%%" }
+move-window -r     | Renumber windows to close gaps in the numbering
+swap-window -t -1  | Move the window one place to the left         | swap-window -d -t -1
+swap-window -t +1  | Move the window one place to the right        | swap-window -d -t +1
+rotate-window      | Rotate the panes in the window (upward)
+rotate-window -D   | Rotate the panes in the window (downward)
+respawn-window -k  | Restart the window's command (kills what is running)
+monitor-activity   | Toggle activity alerts for this window        | set -w monitor-activity ; display-message "monitor-activity #{?monitor-activity,on,off}"
+list-windows       | List the windows in this session
+
+# ---- Panes ------------------------------------------------------------------
+split-window -h    | Split the pane side by side (left/right)
+split-window -v    | Split the pane stacked (top/bottom)           | split-window
+split-window -h -c | Split side by side, starting in the current directory | split-window -h -c "#{pane_current_path}"
+split-window -v -c | Split stacked, starting in the current directory | split-window -c "#{pane_current_path}"
+select-pane -U     | Move to the pane above
+select-pane -D     | Move to the pane below
+select-pane -L     | Move to the pane on the left
+select-pane -R     | Move to the pane on the right
+select-pane -t +   | Move to the next pane                         | select-pane -t :.+
+last-pane          | Move to the previously active pane
+display-panes      | Show pane numbers (press one to jump to it)
+resize-pane -Z     | Zoom or unzoom the current pane (fullscreen)
+resize-pane -U     | Resize the pane upward by 1 cell
+resize-pane -D     | Resize the pane downward by 1 cell
+resize-pane -L     | Resize the pane leftward by 1 cell
+resize-pane -R     | Resize the pane rightward by 1 cell
+resize-pane -U 5   | Resize the pane upward by 5 cells
+resize-pane -D 5   | Resize the pane downward by 5 cells
+resize-pane -L 5   | Resize the pane leftward by 5 cells
+resize-pane -R 5   | Resize the pane rightward by 5 cells
+swap-pane -U       | Swap the pane with the previous one
+swap-pane -D       | Swap the pane with the next one
+swap-pane          | Swap the pane with the marked pane
+break-pane         | Move the pane into its own new window
+join-pane -s       | Pull a pane from another window into this one | command-prompt -T target -p "join pane from:" { join-pane -s "%%" }
+join-pane          | Move the marked pane into this window
+select-pane -m     | Mark the pane (a target for swap-pane and join-pane)
+select-pane -M     | Clear the marked pane
+kill-pane          | Kill the current pane                         | confirm-before -p "kill-pane #P? (y/n)" kill-pane
+kill-pane -a       | Kill every other pane in this window          | confirm-before -p "kill all other panes? (y/n)" "kill-pane -a"
+respawn-pane -k    | Restart the pane's shell (kills what is running)
+select-pane -T     | Set the pane's title                          | command-prompt -I "#T" -p "pane title:" { select-pane -T "%%" }
+synchronize-panes  | Toggle typing into every pane of the window at once | set -w synchronize-panes ; display-message "synchronize-panes #{?synchronize-panes,on,off}"
+clear-history      | Clear the pane's scrollback history
+capture-pane       | Save the pane's scrollback history to a file  | command-prompt -p "save history to:" -I "#{pane_current_path}/tmux-history.txt" { capture-pane -S - ; save-buffer "%%" ; delete-buffer }
+pipe-pane          | Toggle logging the pane's output to ~/tmux-SESSION-WINDOW-PANE.log | pipe-pane -o "cat >>~/tmux-#S-#I-#P.log" ; display-message "logging #{?pane_pipe,on,off}"
+display-popup      | Open a floating shell in the current directory | display-popup -d "#{pane_current_path}" -E
+list-panes         | List the panes in this window
+
+# ---- Layouts ----------------------------------------------------------------
+next-layout                   | Cycle to the next layout
+previous-layout               | Cycle to the previous layout
+select-layout -E              | Spread panes out evenly
+select-layout even-horizontal | Layout: all panes side by side, equal widths
+select-layout even-vertical   | Layout: all panes stacked, equal heights
+select-layout main-horizontal | Layout: one big pane on top, the rest below
+select-layout main-vertical   | Layout: one big pane on the left, the rest beside it
+select-layout tiled           | Layout: tile all panes in a grid
+
+# ---- Copy mode and buffers --------------------------------------------------
+copy-mode          | Enter copy mode (scroll, search, select text)
+copy-mode -u       | Enter copy mode and scroll up a page
+paste-buffer       | Paste the most recent buffer                  | paste-buffer -p
+choose-buffer      | Pick a buffer to paste                        | choose-buffer -Z
+list-buffers       | List the paste buffers
+delete-buffer      | Delete the most recent buffer
+save-buffer        | Save the most recent buffer to a file         | command-prompt -p "save buffer to:" -I "#{pane_current_path}/tmux-buffer.txt" { save-buffer "%%" }
+
+# ---- Config and options -----------------------------------------------------
+source-file        | Reload the tmux config                        | source-file -F "#{config_files}" ; display-message "config reloaded"
+mouse              | Toggle mouse support                          | set -g mouse ; display-message "mouse #{?mouse,on,off}"
+status             | Toggle the status bar                         | if-shell -F "#{==:#{status},off}" "set status on" "set status off"
+command-prompt     | Type any tmux command and run it
+customize-mode     | Browse and change options and key bindings    | customize-mode -Z
+list-keys          | Show every key binding with its description   | list-keys -N
+describe-key       | Press a key to see what it is bound to        | command-prompt -k -p key { list-keys -1N "%%" }
+show-options       | Show global session options                   | show-options -g
+show-window-options | Show global window options                   | show-options -gw
+show-hooks         | Show the hooks that are set                   | show-hooks -g
+show-environment   | Show the environment new panes get            | show-environment -g
+
+# ---- Info and misc ----------------------------------------------------------
+display-message    | Show info about the current pane
+show-messages      | Show the message log
+list-clients       | List attached clients
+list-commands      | Show every tmux command and its arguments
+clock-mode         | Show a big clock in the pane
+refresh-client     | Redraw the screen
+send-prefix        | Send the prefix key to the program in the pane
