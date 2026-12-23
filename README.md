@@ -36,7 +36,7 @@ set -g @plugin 'JMaynor/tmux-command-palette'
 
 Then `Prefix + I`.
 
-Or if not, manually clone this repo wherever and add the line `run-shell /path/to/tmux-command-palette/command-palette.tmux` to your `.tmux.conf`.
+Or if not, manually clone this repo wherever and add the line `run-shell /path/to/tmux-command-palette/tmux-command-palette.tmux` to your `.tmux.conf`.
 
 You may need to restart the tmux server once before the command palette will start loading, I've had an instance where the keybinding wouldn't seem to register until after restarting.
 

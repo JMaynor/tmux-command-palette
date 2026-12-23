@@ -16,7 +16,7 @@ list() { TMUX="$(inner display -p '#{socket_path}'),0,0" "$ROOT/scripts/palette.
 unset TMUX
 inner -f /dev/null new -d -s main -x 120 -y 40
 inner bind-key -N "My custom note" X display-message custom-binding
-inner run-shell "'$ROOT/command-palette.tmux'"
+inner run-shell "'$ROOT/tmux-command-palette.tmux'"
 
 check "palette bound to prefix C-p" grep -q 'display-popup' <<<"$(inner list-keys -T prefix C-p)"
 check "'window' finds window commands" grep -q '^rename-window | Rename the current window' <<<"$(list window)"
